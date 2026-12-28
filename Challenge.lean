@@ -14,12 +14,17 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 Thomas N. Hibbard, *Some combinatorial properties of certain trees with
 applications to searching and sorting*, Journal of the ACM 9 (1962), 13-28.
 
-The paper introduced binary search trees with random insertions and deletions.
-It computes the mean search length in the tree of a random sequence (Theorem 1)
-and proves that deleting a random element by Hibbard's algorithm leaves the tree
-distributed as if it had been built from a random sequence of one element fewer
-(Theorem 2). It also analyses the path inspected by a deletion and a
-minimal-storage sorting algorithm.
+The paper computes the mean search length in the binary search tree of a random
+sequence (Theorem 1) and gives the deletion algorithm now called Hibbard deletion.
+It proves that deleting a random element from such a tree leaves the mean search
+lengths of the tree of a random sequence of one element fewer (Theorem 2); its
+proof shows the same for the distribution of the tree shape. It also analyses the
+path inspected by a deletion and a minimal-storage sorting algorithm.
+
+Theorem 2 is about one deletion. Section 2.1.3 of the paper further asserts that
+the formulas persist under random insertions and deletions in any order. That
+assertion is not formalised here: it fails for keys in random relative order
+(Knott 1975; Jonassen and Knuth 1978).
 
 A random sequence is formalised by summing over all orderings of a finite set
 `S`. The paper's `n` is the number of elements of `S`.
@@ -231,10 +236,11 @@ theorem meanOpen_bounds (S : Finset α) (hS : S.Nonempty) :
   sorry
 
 /-- **Equation (4).** The mean length of the path inspected by a random deletion
-is `l̄(n) + (1/n) (l̄(n) - (1 + 1/2 + ⋯ + 1/n))`. -/
+is `l̄(n) + (1/n) (1/2 + 1/3 + ⋯ + 1/n - 1 + 2/(n+1))`. -/
 theorem meanDeletionPath_eq (S : Finset α) (hS : S.Nonempty) :
     meanDeletionPath S =
-      meanOpen S + 1 / S.card * (meanOpen S - ∑ k ∈ Finset.Icc 1 S.card, (1 / k : ℚ)) := by
+      meanOpen S + 1 / S.card *
+        (∑ k ∈ Finset.Icc 2 S.card, (1 / k : ℚ) - 1 + 2 / (S.card + 1)) := by
   sorry
 
 /-- The tree obtained by deleting `y` from the sequence search tree of `R` is the
@@ -256,7 +262,8 @@ open Classical in
 /-- **Theorem 2, distributional form: a random deletion leaves a random tree.**
 Let `|S| = n + 1` and `|S'| = n`. Every tree shape arises from exactly
 `(n + 1) ^ 2` times as many pairs (ordering `R` of `S`, deleted element `y`) as
-orderings of `S'`. -/
+orderings of `S'`. The paper states only the two consequences (5) and (6) below as
+Theorem 2; this form is implicit in its proof. -/
 theorem theorem2_shape {β : Type*} [LinearOrder β] (S : Finset α) (S' : Finset β)
     (h : S.card = S'.card + 1) (t : Tree Unit) :
     ((orderings S).map fun R =>
@@ -271,20 +278,35 @@ theorem theorem2_open {β : Type*} [LinearOrder β] (S : Finset α) (S' : Finset
   sorry
 
 /-- **Theorem 2, equation (6).** The mean internal search length after a random
-deletion from `n` elements is the mean internal search length for `n - 1`. -/
+deletion from `n` elements is the mean internal search length for `n - 1`. For
+`n = 1` there are no internal paths left; both sides are then `0` by Lean's
+convention `x / 0 = 0`, and the paper's formula is undefined. -/
 theorem theorem2_internal {β : Type*} [LinearOrder β] (S : Finset α) (S' : Finset β)
     (h : S.card = S'.card + 1) : meanInternalAfterDeletion S = meanInternal S' := by
   sorry
 
 /-- **Equation (7).** The mean number of comparisons made by the sorting
-algorithm on a random ordering of `n` distinct terms is `n l̄'(n) - n`. -/
+algorithm on a random ordering of `n` distinct terms is `n l̄'(n) - n`. For
+`n = 0` both sides are `0`, using Lean's convention `x / 0 = 0` in `meanInternal`. -/
 theorem mean_comparisons (S : Finset α) :
     (((orderings S).map comparisons).sum : ℕ) / (S.card ! : ℚ) =
       S.card * meanInternal S - S.card := by
   sorry
 
+/-- **Worst case of the sorting algorithm (Section 2.2).** Sorting `n` distinct
+terms takes at most `n (n - 1) / 2` comparisons. -/
+theorem comparisons_le (R : List α) : comparisons R ≤ R.length * (R.length - 1) / 2 := by
+  sorry
+
+/-- The worst case occurs for an ascending or a descending sequence. -/
+theorem comparisons_of_sorted (R : List α)
+    (hR : R.Pairwise (· < ·) ∨ R.Pairwise (· > ·)) :
+    comparisons R = R.length * (R.length - 1) / 2 := by
+  sorry
+
 /-- **Auxiliary storage (Section 2.2).** Sorting the shorter subsequence first
-keeps the table of postponed subsequences within `log₂ n` entries. -/
+keeps the table of postponed subsequences within `log₂ n` entries. The bound holds
+for every list, but `tableSize` describes the sort only for distinct terms. -/
 theorem tableSize_le_log (R : List α) : tableSize R ≤ Nat.log 2 R.length := by
   sorry
 

@@ -629,6 +629,48 @@ theorem length_filter_lt_add_gt_le (x : α) (xs : List α) :
     · simp only [List.filter_cons, h, not_lt_of_gt h, decide_true, decide_false, ite_true,
         Bool.false_eq_true, ite_false, List.length_cons]; omega
 
+theorem comparisons_le_aux (R : List α) :
+    2 * comparisons R ≤ R.length * (R.length - 1) := by
+  induction R using seq_induction with
+  | nil => simp [comparisons]
+  | cons x xs h1 h2 =>
+    have hs := length_filter_lt_add_gt_le x xs
+    have hm : ∀ a m : ℕ, a ≤ m → a * (a - 1) ≤ a * (m - 1) := fun a m h =>
+      Nat.mul_le_mul_left _ (by omega)
+    have k1 := h1.trans (hm _ xs.length (by omega))
+    have k2 := h2.trans (hm _ xs.length (by omega))
+    have k3 := Nat.mul_le_mul_right (xs.length - 1) hs
+    rw [Nat.add_mul] at k3
+    rw [comparisons, List.length_cons, Nat.add_sub_cancel]
+    rcases Nat.eq_zero_or_pos xs.length with h0 | h0
+    · rw [h0] at k1 k2 k3 ⊢; omega
+    · obtain ⟨m, hm'⟩ : ∃ m, xs.length = m + 1 := ⟨xs.length - 1, by omega⟩
+      rw [hm'] at k1 k2 k3 ⊢
+      simp only [Nat.add_sub_cancel] at k1 k2 k3
+      nlinarith
+
+theorem comparisons_sorted_aux (R : List α)
+    (hR : R.Pairwise (· < ·) ∨ R.Pairwise (· > ·)) :
+    2 * comparisons R = R.length * (R.length - 1) := by
+  induction R with
+  | nil => simp [comparisons]
+  | cons x xs ih =>
+    have hstep : comparisons (x :: xs) = xs.length + comparisons xs := by
+      rw [comparisons]
+      rcases hR with h | h <;> rw [List.pairwise_cons] at h
+      · rw [List.filter_eq_nil_iff.2 fun a ha => by simpa using (h.1 a ha).le,
+          List.filter_eq_self.2 fun a ha => by simpa using h.1 a ha]
+        simp [comparisons]
+      · rw [List.filter_eq_self.2 fun a ha => by simpa using h.1 a ha,
+          List.filter_eq_nil_iff.2 fun a ha => by simpa using (h.1 a ha).le]
+        simp [comparisons]
+    have hx := ih (hR.imp (fun h => (List.pairwise_cons.1 h).2) fun h => (List.pairwise_cons.1 h).2)
+    rw [hstep, Nat.mul_add, hx, List.length_cons, Nat.add_sub_cancel]
+    rcases Nat.eq_zero_or_pos xs.length with h0 | h0
+    · rw [h0]
+    · obtain ⟨m, hm⟩ : ∃ m, xs.length = m + 1 := ⟨xs.length - 1, by omega⟩
+      rw [hm, Nat.add_sub_cancel]; ring
+
 theorem tableSize_le_log_aux (R : List α) : tableSize R ≤ Nat.log 2 R.length := by
   induction R using seq_induction with
   | nil => simp [tableSize]

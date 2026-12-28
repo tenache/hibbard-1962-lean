@@ -12,6 +12,8 @@
     "Hibbard1962.theorem2_open",
     "Hibbard1962.theorem2_internal",
     "Hibbard1962.mean_comparisons",
+    "Hibbard1962.comparisons_le",
+    "Hibbard1962.comparisons_of_sorted",
     "Hibbard1962.tableSize_le_log"
   ],
   "definition_names": [],
