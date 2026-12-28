@@ -1,0 +1,23 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Hibbard1962.theorem1_open",
+    "Hibbard1962.theorem1_internal",
+    "Hibbard1962.meanOpen_bounds",
+    "Hibbard1962.meanDeletionPath_eq",
+    "Hibbard1962.delete_seqTree",
+    "Hibbard1962.card_deleteSeq_eq",
+    "Hibbard1962.theorem2_shape",
+    "Hibbard1962.theorem2_open",
+    "Hibbard1962.theorem2_internal",
+    "Hibbard1962.mean_comparisons",
+    "Hibbard1962.tableSize_le_log"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

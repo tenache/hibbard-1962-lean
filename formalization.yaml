@@ -1,0 +1,127 @@
+version: "v0.4"
+
+project:
+  name: "Hibbard's 1962 theorems on random binary search trees"
+  description: >-
+    A Lean 4 formalization of the results of Thomas N. Hibbard's 1962 paper
+    introducing binary search trees under random insertion and deletion. It
+    proves the exact mean open and internal search lengths of the tree of a
+    random sequence (Theorem 1), and that deleting a random element by Hibbard's
+    algorithm from the tree of a random sequence of n terms leaves the shape
+    distribution of the tree of a random sequence of n - 1 terms (Theorem 2).
+    It also covers the mean length of the path inspected by a deletion, and the
+    comparison count and storage bound of the paper's sorting algorithm.
+  authors:
+    - "Claude Opus 5.6 (Anthropic), directed by Thomas Nathaniel Hibbard (son of the paper's author)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Thomas Nathaniel Hibbard (son of the paper's author)"
+
+classification:
+  arxiv: ["cs.DS", "math.CO"]
+  msc2020: ["68P05", "68P10", "05A15"]
+
+sources:
+  - title: "Some Combinatorial Properties of Certain Trees With Applications to Searching and Sorting"
+    authors:
+      - "Thomas N. Hibbard"
+    id: "doi:10.1145/321105.321108"
+    type: "article"
+    location: "Journal of the ACM 9(1), 1962, pp. 13-28"
+    relationship: "formalizes"
+    license: "unknown"
+    author_endorsement: "other"
+    note: "The author died in 2016. The formalization was initiated by his son."
+
+related_formalizations:
+  - id: "https://isa-afp.org/entries/Randomised_BSTs.html"
+    relationship: "independent"
+    note: "Isabelle/HOL formalization of the randomised binary search trees of Martinez and Roura. Different deletion algorithm."
+
+status:
+  scope: >-
+    Theorems 1 and 2, equations (1)-(7), the two facts on which the paper's proof
+    of Theorem 2 rests, and the storage bound of Section 2.2. Not formalized: the
+    ALGOL 60 programs themselves, the doubly linked list of Section 2.1.3, and the
+    informal comparisons with other sorting methods. The sorting algorithm is
+    modelled by its recursion on subsequences, which keep their original order.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Opus 5.6"]
+      framework: "Claude"
+      tool_setup: "AI agent writing Lean 4 with Mathlib in a Linux workspace"
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "subscription-based"
+        hardware: "cloud workspace"
+      prompting_notes: "n/a"
+  spend_usd: "subscription-based"
+  notes: "Statements and proofs were written by the AI model from the text of the paper."
+
+fidelity:
+  divergences: >-
+    Theorem 2 is proved by a direct count over insertion positions instead of the
+    paper's induction on n. Theorem 1 is proved by adding a last term instead of
+    splitting at the first. Ranks are counted from 0 instead of 1. Equation (4)
+    is stated in terms of the mean open search length and the harmonic number.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: "The paper's formulas were also checked by brute force for n up to 7. No independent human review of the Lean statements yet."
+
+alignment:
+  namespace: "Hibbard1962"
+  statements:
+    - source: "Theorem 1, equation (1)"
+      lean: "Hibbard1962.theorem1_open"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 1, equation (2)"
+      lean: "Hibbard1962.theorem1_internal"
+      module: "Solution"
+      status: "proved"
+    - source: "Section 1.2, equation (3)"
+      lean: "Hibbard1962.meanOpen_bounds"
+      module: "Solution"
+      status: "proved"
+    - source: "Section 1.3, equation (4)"
+      lean: "Hibbard1962.meanDeletionPath_eq"
+      module: "Solution"
+      status: "proved"
+    - source: "Proof of Theorem 2: D(T,S,y) is the sequence search tree of d(P,y)"
+      lean: "Hibbard1962.delete_seqTree"
+      module: "Solution"
+      status: "proved"
+    - source: "Proof of Theorem 2: each Q arises from exactly n^2 pairs"
+      lean: "Hibbard1962.card_deleteSeq_eq"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 2, distributional form implicit in its proof"
+      lean: "Hibbard1962.theorem2_shape"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 2, equation (5)"
+      lean: "Hibbard1962.theorem2_open"
+      module: "Solution"
+      status: "proved"
+    - source: "Theorem 2, equation (6)"
+      lean: "Hibbard1962.theorem2_internal"
+      module: "Solution"
+      status: "proved"
+    - source: "Section 2.2, equation (7)"
+      lean: "Hibbard1962.mean_comparisons"
+      module: "Solution"
+      status: "proved"
+    - source: "Section 2.2, bound on auxiliary storage"
+      lean: "Hibbard1962.tableSize_le_log"
+      module: "Solution"
+      status: "proved"
+
+acknowledgements: "Mathlib and the Lean community. In memory of Thomas N. Hibbard (1929-2016)."
